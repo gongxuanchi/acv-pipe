@@ -2,7 +2,7 @@
 
 **Architecture（架构）→ Constraint（约束）→ Verification（验证）**
 
-一个面向 AI 编程助手的轻量开源 skill：先从需求抽象出核心架构，再写出防止走捷径的行为约束，最后通过独立、可复现的观察验收结果。中文说明，MIT 许可。
+一个面向 AI 编程助手的轻量开源 skill：先从需求抽象出核心架构，再写出防止走捷径的行为约束，最后通过独立、可复现的观察验收结果。
 
 它来自三条开发经验：局部功能能跑，不代表架构一致；实现简单，不代表满足约束；模型自检通过，不代表业务结果正确。
 
@@ -20,15 +20,15 @@
 
 ## 安装
 
-下载或克隆本仓库。在包含 `SKILL.md` 的 `acv-pipe` 目录内执行以下命令，将其复制到本机通用 skill 目录。目标已存在时，先比较现有内容再更新。
+下载或克隆本仓库，在包含 `SKILL.md` 的目录内执行以下命令。示例安装路径为 `~/.agents/skills/acv-pipe`；如助手要求其他目录，请按其约定调整。目标已存在时，先比较现有内容再更新。
 
 Windows PowerShell：
 
 ```powershell
 $skillTarget = Join-Path $HOME '.agents\skills\acv-pipe'
 if (Test-Path -LiteralPath $skillTarget) { throw '目标已存在，请先比较已有版本。' }
-New-Item -ItemType Directory -Path (Split-Path $skillTarget) -Force | Out-Null
-Copy-Item -LiteralPath . -Destination $skillTarget -Recurse
+New-Item -ItemType Directory -Path $skillTarget -Force | Out-Null
+Copy-Item -LiteralPath 'SKILL.md','LICENSE','README.md','agents','assets','examples' -Destination $skillTarget -Recurse
 ```
 
 macOS / Linux：
@@ -38,7 +38,8 @@ mkdir -p "$HOME/.agents/skills"
 if [ -e "$HOME/.agents/skills/acv-pipe" ]; then
   echo '目标已存在，请先比较已有版本。'
 else
-  cp -R . "$HOME/.agents/skills/acv-pipe"
+  mkdir -p "$HOME/.agents/skills/acv-pipe"
+  cp -R SKILL.md LICENSE README.md agents assets examples "$HOME/.agents/skills/acv-pipe/"
 fi
 ```
 
@@ -66,11 +67,11 @@ fi
 - 业务实现和简短的架构 / 约束记录。
 - 可执行验证：从公开入口触发功能，从输出文件、数据库或其他结果位置观察。
 - 本次运行的证据：输入、预期、实际结果、命令、代码版本和原始产物。
-- 清楚的结论：**PASS 通过 / FAIL 失败 / BLOCKED 未验证**。缺环境时不会假装通过。
+- 清楚的结论：**PASS 通过 / FAIL 失败 / BLOCKED 未验证**。缺少必要环境时标为未验证。
 
 “独立”指验收依据独立于业务实现：验证不调用实现中的汇总函数来算期望值。它可以由同一个助手编写，不要求多 Agent。
 
-验证应包含故意做错的反例，防止验证程序永远报成功。有限样例只能证明已覆盖的场景；这里的 `proof` 是验收证据，不是形式化证明。
+验证应包含故意做错的反例，检查验证程序是否能识别错误。验证结论仅覆盖实际检查的场景；这里的 `proof` 是验收证据，不是形式化证明。
 
 ## 跑一次入门例子
 
@@ -100,11 +101,13 @@ acv-pipe/
 ├── agents/openai.yaml           可选的宿主展示信息
 ├── assets/acv-plan.md           一页 ACV 记录模板
 ├── examples/csv-report/
-│   ├── acv.md                   写好的示例契约与验证计划
+│   ├── acv.md                   示例契约与验证计划
 │   ├── report.py                示例业务实现
 │   └── verify.py                不导入业务逻辑的验收程序
 ├── README.md                    使用说明
 └── LICENSE                      MIT 许可证
 ```
 
-贡献时请优先提供“哪条需求被错误实现、现有验证为什么没发现、怎样观察真实结果”的小例子，避免增加庞大的流程或依赖。源码和文档均按 MIT 开源；不包含原项目的私有代码或材料。
+欢迎通过 Issue 或 PR 提供具体案例：哪条需求被错误实现、现有验证为什么没发现、怎样观察真实结果。
+
+源码和文档采用 [MIT License](LICENSE)。
