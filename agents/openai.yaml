@@ -1,0 +1,4 @@
+interface:
+  display_name: "ACV Pipe"
+  short_description: "从需求提炼架构与约束，用独立运行证据验收软件功能，适合初学者"
+  default_prompt: "使用 $acv-pipe，按架构、约束和独立验证流程完成当前开发任务，保持简单并保存实际验证证据。"
